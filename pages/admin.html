@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>SMCS — Admin</title>
+<title>SMCS — Command Center</title>
 <link rel="stylesheet" href="/css/main.css"/>
 </head>
 <body>
@@ -61,7 +61,7 @@ const AVC={soldier:'av-green',commander:'av-gold',family:'av-blue',admin:'av-pur
 async function init(){
   user=await requireAuth(['admin']);if(!user)return;
   renderSidebar(user,'admin');
-  renderTopbar(user,'Admin Panel');
+  renderTopbar(user,'Command Center');
   initSocket(user.id);
   loadAll();
 }
@@ -70,15 +70,16 @@ async function loadAll(){
     const [users,missions,sos]= await Promise.all([api('/api/users'),api('/api/missions'),api('/api/sos')]);
     const active=sos.filter(s=>!s.resolved).length;
     document.getElementById('stats').innerHTML=[
-      {i:'👥',l:'Total Users',v:users.length,c:'g'},{i:'🎯',l:'Missions',v:missions.length,c:'gold'},
-      {i:'🚨',l:'Active SOS',v:active,c:'r'},{i:'📡',l:'System',v:'Online',c:'g'},
-    ].map((s,i)=>`<div class="stat-card fade-up" style="animation-delay:${i*0.07}s"><div class="stat-icon ${s.c}">${s.i}</div><div><div class="stat-val">${s.v}</div><div class="stat-label">${s.l}</div></div></div>`).join('');
+      {i:'users',l:'Total Users',v:users.length,c:'g'},{i:'target',l:'Missions',v:missions.length,c:'gold'},
+      {i:'alert-triangle',l:'Active SOS',v:active,c:'r'},{i:'radio',l:'System',v:'Online',c:'g'},
+    ].map((s,i)=>`<div class="stat-card fade-up" style="animation-delay:${i*0.07}s"><div class="stat-icon ${s.c}"><i data-lucide="${s.i}"></i></div><div><div class="stat-val">${s.v}</div><div class="stat-label">${s.l}</div></div></div>`).join('');
     renderUsersTable(users);renderSys();renderMissions(missions);renderSOS(sos);
+    if (typeof lucide !== 'undefined') lucide.createIcons();
   }catch{}
 }
 function renderUsersTable(users){
   document.getElementById('utb').innerHTML=users.map(u=>`<tr>
-    <td><div style="display:flex;align-items:center;gap:9px"><div class="avatar avatar-xs ${AVC[u.role]||'av-green'}">${u.avatar}</div><div><div style="font-weight:600;font-size:0.85rem">${u.name}</div><div style="font-size:0.73rem;color:var(--muted)">@${u.username}</div></div></div></td>
+    <td><div style="display:flex;align-items:center;gap:9px">${renderAvatarHTML(u.avatar, u.role, 'avatar-xs')}<div><div style="font-weight:600;font-size:0.85rem">${u.name}</div><div style="font-size:0.73rem;color:var(--muted)">@${u.username}</div></div></div></td>
     <td><span class="badge badge-${u.role}">${u.role}</span></td>
     <td style="font-size:0.83rem;color:var(--muted)">${u.unit||'—'}</td>
     <td><span data-uid="${u.id}" class="${u.status==='online'?'dot-online dot-pulse':'dot-offline'}"></span> <span style="font-size:0.78rem">${u.status||'offline'}</span></td>

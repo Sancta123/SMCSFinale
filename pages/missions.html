@@ -41,11 +41,11 @@
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
       <div class="filters" id="filters">
         <button class="fp on" onclick="filt('all',this)">All</button>
-        <button class="fp" onclick="filt('active',this)">🟢 Active</button>
-        <button class="fp" onclick="filt('pending',this)">🟡 Pending</button>
-        <button class="fp" onclick="filt('completed',this)">⚫ Completed</button>
+        <button class="fp" onclick="filt('active',this)"><i data-lucide="circle" style="color:#4ade80;fill:#4ade80;width:10px;height:10px;margin-right:6px"></i> Active</button>
+        <button class="fp" onclick="filt('pending',this)"><i data-lucide="circle" style="color:var(--gold);fill:var(--gold);width:10px;height:10px;margin-right:6px"></i> Pending</button>
+        <button class="fp" onclick="filt('completed',this)"><i data-lucide="circle" style="color:var(--muted);fill:var(--muted);width:10px;height:10px;margin-right:6px"></i> Completed</button>
       </div>
-      <button class="btn btn-primary" id="new-btn" style="display:none" onclick="openModal()">+ New Mission</button>
+      <button class="btn btn-primary" id="new-btn" style="display:none" onclick="openModal()"><i data-lucide="plus" class="icon-inline"></i> New Mission</button>
     </div>
     <div class="mg" id="mg"></div>
   </div>
@@ -53,7 +53,7 @@
 
 <div class="modal-overlay" id="modal">
   <div class="modal">
-    <div class="modal-header"><div class="modal-title">Create New Mission</div><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-header"><div class="modal-title">Create New Mission</div><button class="modal-close" onclick="closeModal()"><i data-lucide="x" style="width:20px;height:20px"></i></button></div>
     <div class="modal-body">
       <div class="alert alert-danger" id="m-err"><span id="m-err-msg"></span></div>
       <div class="form-group"><label class="form-label">Mission Title *</label><input class="form-control" id="m-title" placeholder="e.g. Operation Desert Shield"/></div>
@@ -71,10 +71,10 @@
 <div class="net-banner"></div>
 <button class="helpbot-fab" id="hb-fab">🤖</button>
 <div class="helpbot-panel" id="hb-panel">
-  <div class="helpbot-head"><div class="helpbot-avatar">🤖</div><div><h4>SMCS Assistant</h4><p>Ask me anything</p></div></div>
+  <div class="helpbot-head"><div class="helpbot-avatar"><i data-lucide="bot"></i></div><div><h4>SMCS Assistant</h4><p>Ask me anything</p></div></div>
   <div class="helpbot-msgs" id="hb-msgs"><div class="bot-msg">Ask me about missions, creating updates, or SOS alerts.</div></div>
   <div class="helpbot-chips"><div class="hchip">Mission</div><div class="hchip">SOS</div><div class="hchip">Offline</div></div>
-  <div class="helpbot-input-row"><input class="helpbot-input" id="hb-input" placeholder="Ask anything..."/><button class="helpbot-send" id="hb-send">Send</button></div>
+  <div class="helpbot-input-row"><input class="helpbot-input" id="hb-input" placeholder="Ask anything..."/><button class="helpbot-send" id="hb-send"><i data-lucide="send" style="width:16px;height:16px"></i></button></div>
 </div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/app.js"></script>
@@ -94,11 +94,11 @@ function filt(s,btn){cur=s;document.querySelectorAll('.fp').forEach(p=>p.classLi
 function render(){
   const list=cur==='all'?all:all.filter(m=>m.status===cur);
   const el=document.getElementById('mg');
-  if(!list.length){el.innerHTML=`<div style="grid-column:span 2" class="empty-state"><div class="empty-icon">🎯</div><div class="empty-text">No ${cur==='all'?'':''+cur} missions</div></div>`;return;}
+  if(!list.length){el.innerHTML=`<div style="grid-column:span 2" class="empty-state"><div class="empty-icon"><i data-lucide="target"></i></div><div class="empty-text">No ${cur==='all'?'':''+cur} missions</div></div>`; if(typeof lucide!=='undefined') lucide.createIcons(); return;}
   el.innerHTML=list.map(m=>`
     <div class="mc fade-up">
       <div class="mc-head">
-        <div style="flex:1"><div class="m-title">${m.title}</div><div class="m-loc">📍 ${m.location} · by ${m.createdByName}</div></div>
+        <div style="flex:1"><div class="m-title">${m.title}</div><div class="m-loc"><i data-lucide="map-pin" class="icon-inline-xs"></i> ${m.location} · by ${m.createdByName}</div></div>
         <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
           <span class="badge badge-${m.status}">${m.status}</span>
           <span class="badge badge-${m.priority}">${m.priority}</span>
@@ -115,6 +115,7 @@ function render(){
         </div>
       </div>
     </div>`).join('');
+  if(typeof lucide!=='undefined') lucide.createIcons();
 }
 async function postUpdate(id){
   const inp=document.getElementById('ui-'+id);const ss=document.getElementById('ss-'+id);

@@ -23,6 +23,14 @@ let socket = null;
 let isOnline = navigator.onLine;
 const QUEUE_KEY = 'smcs_offline_queue';
 
+// ─── UTILS ───
+(function() {
+  const s = document.createElement('script');
+  s.src = 'https://unpkg.com/lucide@latest';
+  s.onload = () => { if (typeof lucide !== 'undefined') lucide.createIcons(); };
+  document.head.appendChild(s);
+})();
+
 async function api(url, opts = {}) {
   const token = localStorage.getItem('smcs_token');
   const res = await fetch(BASE + url, {
@@ -60,9 +68,11 @@ function applyUserTheme(user) {
   }
 }
 
-function logout() {
+async function logout() {
   clearAuth();
   if (socket) socket.disconnect();
+  // Tell the server to clear the HttpOnly cookie
+  try { await fetch('/api/auth/logout', { method: 'POST' }); } catch {}
   window.location.href = '/login';
 }
 
@@ -144,19 +154,26 @@ function initSocket(userId) {
   });
   socket.on('typing', ({ fromName }) => document.dispatchEvent(new CustomEvent('smcs:typing', { detail:{ fromName } })));
   socket.on('stop_typing', () => document.dispatchEvent(new CustomEvent('smcs:stoptyping')));
-  socket.on('notification', n => {
-    if (n) { addNotifToDOM(n); updateNotifBadge(); }
+  socket.on('notification', () => {
+    loadNotifications();
   });
 }
 
 // ─── SIDEBAR ───
 const ROLE_NAV = {
-  soldier:   [{i:'🏠',l:'Dashboard',h:'/dashboard',k:'dashboard'},{i:'💬',l:'Messages',h:'/chat',k:'chat',badge:true},{i:'🎯',l:'Missions',h:'/missions',k:'missions'},{i:'👥',l:'Users',h:'/users',k:'users'},{i:'👤',l:'Profile',h:'/profile',k:'profile'},{i:'⚙️',l:'Settings',h:'/settings',k:'settings'}],
-  commander: [{i:'🏠',l:'Dashboard',h:'/dashboard',k:'dashboard'},{i:'💬',l:'Messages',h:'/chat',k:'chat',badge:true},{i:'🎯',l:'Missions',h:'/missions',k:'missions'},{i:'👥',l:'Users',h:'/users',k:'users'},{i:'🚨',l:'SOS Alerts',h:'/dashboard#sos',k:'sos',badge2:true},{i:'👤',l:'Profile',h:'/profile',k:'profile'},{i:'⚙️',l:'Settings',h:'/settings',k:'settings'}],
-  family:    [{i:'🏠',l:'Dashboard',h:'/dashboard',k:'dashboard'},{i:'💬',l:'Messages',h:'/chat',k:'chat',badge:true},{i:'👥',l:'Contacts',h:'/users',k:'users'},{i:'👤',l:'Profile',h:'/profile',k:'profile'},{i:'⚙️',l:'Settings',h:'/settings',k:'settings'}],
-  admin:     [{i:'🏠',l:'Dashboard',h:'/dashboard',k:'dashboard'},{i:'💬',l:'Messages',h:'/chat',k:'chat',badge:true},{i:'🎯',l:'Missions',h:'/missions',k:'missions'},{i:'👥',l:'Users',h:'/users',k:'users'},{i:'🛡️',l:'Admin',h:'/admin',k:'admin'},{i:'👤',l:'Profile',h:'/profile',k:'profile'},{i:'⚙️',l:'Settings',h:'/settings',k:'settings'}],
+  soldier:   [{i:'home',l:'Dashboard',h:'/dashboard',k:'dashboard'},{i:'message-square',l:'Messages',h:'/chat',k:'chat',badge:true},{i:'target',l:'Missions',h:'/missions',k:'missions'},{i:'user',l:'Profile',h:'/profile',k:'profile'},{i:'settings',l:'Settings',h:'/settings',k:'settings'}],
+  commander: [{i:'home',l:'Dashboard',h:'/dashboard',k:'dashboard'},{i:'message-square',l:'Messages',h:'/chat',k:'chat',badge:true},{i:'target',l:'Missions',h:'/missions',k:'missions'},{i:'alert-triangle',l:'SOS Alerts',h:'/dashboard#sos',k:'sos',badge2:true},{i:'user',l:'Profile',h:'/profile',k:'profile'},{i:'settings',l:'Settings',h:'/settings',k:'settings'}],
+  family:    [{i:'home',l:'Dashboard',h:'/dashboard',k:'dashboard'},{i:'message-square',l:'Messages',h:'/chat',k:'chat',badge:true},{i:'users',l:'Contacts',h:'/users',k:'users'},{i:'user',l:'Profile',h:'/profile',k:'profile'},{i:'settings',l:'Settings',h:'/settings',k:'settings'}],
+  admin:     [{i:'home',l:'Dashboard',h:'/dashboard',k:'dashboard'},{i:'message-square',l:'Messages',h:'/chat',k:'chat',badge:true},{i:'target',l:'Missions',h:'/missions',k:'missions'},{i:'users',l:'Users',h:'/users',k:'users'},{i:'shield',l:'Command Center',h:'/admin',k:'admin'},{i:'user',l:'Profile',h:'/profile',k:'profile'},{i:'settings',l:'Settings',h:'/settings',k:'settings'}],
 };
 const AV = { soldier:'av-green', commander:'av-gold', family:'av-blue', admin:'av-purple' };
+
+function renderAvatarHTML(avatar, role, extraClass = '') {
+  if (avatar && (avatar.startsWith('/') || avatar.startsWith('http'))) {
+    return `<div class="avatar ${extraClass}"><img src="${avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="avatar"></div>`;
+  }
+  return `<div class="avatar ${extraClass} ${AV[role]||'av-green'}">${avatar || '?'}</div>`;
+}
 
 function renderSidebar(user, active) {
   const el = document.getElementById('sidebar'); if (!el) return;
@@ -167,7 +184,7 @@ function renderSidebar(user, active) {
       <div class="logo-sub">Secure Military Comms</div>
     </div>
     <a href="/profile" class="sidebar-profile">
-      <div class="avatar avatar-sm sp-avatar ${AV[user.role]||'av-green'}">${user.avatar}</div>
+      ${renderAvatarHTML(user.avatar, user.role, 'avatar-sm sp-avatar')}
       <div>
         <div class="sp-name">${user.name}</div>
         <div class="sp-role">${user.role}${user.unit?' · '+user.unit:''}</div>
@@ -177,16 +194,17 @@ function renderSidebar(user, active) {
       <div class="nav-label">Navigation</div>
       ${items.map(item => `
         <a href="${item.h}" class="nav-link ${active===item.k?'active':''}">
-          <span class="nav-icon">${item.i}</span>
+          <span class="nav-icon"><i data-lucide="${item.i}"></i></span>
           <span>${item.l}</span>
           ${item.badge ? '<span class="nav-badge" id="msg-badge" style="display:none">0</span>' : ''}
           ${item.badge2 ? '<span class="nav-badge gold" id="sos-badge" style="display:none">!</span>' : ''}
         </a>`).join('')}
     </nav>
     <div class="sidebar-bottom">
-      <button class="logout-link" onclick="logout()"><span class="nav-icon">🚪</span> Logout</button>
+      <button class="logout-link" onclick="logout()"><span class="nav-icon"><i data-lucide="log-out"></i></span> Logout</button>
       <div class="conn-row"><span class="conn-dot" id="conn-dot"></span><span id="conn-text">Connected</span></div>
     </div>`;
+  if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 // ─── TOPBAR ───
@@ -212,7 +230,7 @@ function renderTopbar(user, title, sub = '') {
       </div>
       <div style="position:relative">
         <button class="icon-btn" style="width:auto;padding:0 12px 0 6px;gap:8px;border-radius:9px" onclick="toggleProfileDrop()">
-          <div class="avatar avatar-xs ${AV[user.role]||'av-green'}">${user.avatar}</div>
+          ${renderAvatarHTML(user.avatar, user.role, 'avatar-xs')}
           <div style="text-align:left"><div style="font-size:0.78rem;font-weight:600;color:var(--text);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${user.name.split(' ')[0]}</div><div style="font-size:0.68rem;color:var(--muted);text-transform:capitalize">${user.role}</div></div>
           <span style="font-size:0.6rem;color:var(--muted)">▾</span>
         </button>
@@ -247,21 +265,26 @@ async function loadNotifications() {
 }
 function renderNotifs() {
   const el = document.getElementById('notif-list'); if (!el) return;
-  const unread = notifList.filter(n=>!n.read).length;
+  const unread = notifList.filter(n => !n.is_read && !n.read).length;
   const badge = document.getElementById('notif-badge');
   if (badge) { badge.textContent = unread; badge.classList.toggle('show', unread>0); }
   if (!notifList.length) { el.innerHTML='<div class="empty-state" style="padding:28px"><div class="empty-text">No notifications</div></div>'; return; }
-  const icons = { message:'💬', mission:'🎯', danger:'🚨', success:'✅', info:'ℹ️' };
-  el.innerHTML = notifList.map(n=>`
-    <div class="notif-item${n.read?'':' unread'}" onclick="clickNotif('${n.id}','${n.href||''}')">
-      <div class="notif-item-icon">${icons[n.type]||'ℹ️'}</div>
+  const icons = { message:'message-square', mission:'target', danger:'alert-triangle', success:'check-circle', info:'info' };
+  
+  // Show only up to 4 newest notifications
+  const displayList = notifList.slice(0, 4);
+  
+  el.innerHTML = displayList.map(n=>`
+    <div class="notif-item${(n.read || n.is_read)?'':' unread'}" onclick="clickNotif('${n.id}','${n.href||''}')">
+      <div class="notif-item-icon"><i data-lucide="${icons[n.type]||'info'}"></i></div>
       <div style="flex:1;min-width:0">
         <div class="notif-item-title">${n.title}</div>
         <div class="notif-item-body">${n.body}</div>
-        <div class="notif-item-time">${timeAgo(n.createdAt)}</div>
+        <div class="notif-item-time">${timeAgo(n.created_at || n.createdAt)}</div>
       </div>
-      ${!n.read?'<div class="notif-unread-dot"></div>':''}
+      ${!n.read && !n.is_read ? '<div class="notif-unread-dot"></div>':''}
     </div>`).join('');
+  if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 function addNotifToDOM(n) { notifList.unshift(n); renderNotifs(); }
 function updateNotifBadge() { renderNotifs(); }
@@ -300,15 +323,87 @@ function showSOSPopup(alert) {
   document.body.appendChild(d);
 }
 
-// ─── TOAST ───
-function toast(title, body='', type='info', ms=4000) {
+// ─── AUTH: handle ?expired=1 redirect from server ───
+// If the server sent us here because our old token was invalid,
+// clear the stale localStorage data so we don't get a redirect loop
+(function () {
+  if (window.location.search.includes('expired=1')) {
+    localStorage.removeItem('smcs_token');
+    localStorage.removeItem('smcs_user');
+    // Clean the URL so it looks normal
+    history.replaceState(null, '', '/login');
+  }
+})();
+
+// ─── TOAST SYSTEM ───
+// Icons for each toast type
+const TOAST_ICONS = {
+  success: '✅',
+  danger:  '❌',
+  warning: '⚠️',
+  info:    'ℹ️',
+};
+
+// Get or create the toast stack container
+function getToastStack() {
   let stack = document.querySelector('.toast-stack');
-  if (!stack) { stack=document.createElement('div'); stack.className='toast-stack'; document.body.appendChild(stack); }
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.className = 'toast-stack';
+    document.body.appendChild(stack);
+  }
+  return stack;
+}
+
+// Dismiss a toast with a slide-out animation
+function dismissToast(el) {
+  if (el.dataset.dismissed) return; // prevent double-dismiss
+  el.dataset.dismissed = '1';
+  el.classList.add('removing');
+  el.addEventListener('animationend', () => el.remove(), { once: true });
+}
+
+// Main toast() function — call this anywhere:
+// toast('Title')
+// toast('Title', 'Body message', 'success')
+// toast('Title', 'Body message', 'danger', 6000)
+function toast(title, body = '', type = 'info', ms = 4000) {
+  const stack = getToastStack();
+
+  // Build the toast element
   const el = document.createElement('div');
-  el.className=`toast ${type}`;
-  el.innerHTML=`<div><div class="toast-title">${title}</div>${body?`<div class="toast-body">${body}</div>`:''}</div>`;
+  el.className = `smcs-toast ${type}`;
+  el.style.setProperty('--dur', ms + 'ms');
+
+  el.innerHTML = `
+    <div class="smcs-toast-inner">
+      <div class="smcs-toast-icon">${TOAST_ICONS[type] || 'ℹ️'}</div>
+      <div class="smcs-toast-text">
+        <div class="smcs-toast-title">${title}</div>
+        ${body ? `<div class="smcs-toast-body">${body}</div>` : ''}
+      </div>
+      <button class="smcs-toast-close" title="Dismiss">✕</button>
+    </div>
+    <div class="smcs-toast-progress">
+      <div class="smcs-toast-progress-bar"></div>
+    </div>
+  `;
+
+  // Click anywhere on toast OR the × button to dismiss
+  el.addEventListener('click', () => dismissToast(el));
+
+  // Add to stack
   stack.appendChild(el);
-  setTimeout(()=>el.remove(), ms);
+
+  // Auto-dismiss after ms
+  const timer = setTimeout(() => dismissToast(el), ms);
+
+  // If manually dismissed, cancel the timer
+  el.querySelector('.smcs-toast-close').addEventListener('click', (e) => {
+    e.stopPropagation();
+    clearTimeout(timer);
+    dismissToast(el);
+  });
 }
 
 // ─── HELPBOT ───
@@ -346,8 +441,13 @@ function initHelpbot() {
   const msgs = document.getElementById('hb-msgs');
   const input = document.getElementById('hb-input');
   const send = document.getElementById('hb-send');
-  if (!fab || !panel) return;
-  fab.onclick = () => panel.classList.toggle('open');
+  if (!fab || !panel || !input || !send) return;
+
+  fab.onclick = () => {
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) setTimeout(() => input.focus(), 200);
+  };
+
   function addMsg(text, who) {
     const d = document.createElement('div');
     d.className = who==='bot' ? 'bot-msg' : 'user-msg';
@@ -367,14 +467,20 @@ function initHelpbot() {
     const typing = showTyping();
     setTimeout(()=>{ typing.remove(); addMsg(getBotReply(t),'bot'); }, 600+Math.random()*500);
   }
-  send.onclick = go;
-  input.onkeydown = e => e.key==='Enter' && go();
-  document.querySelectorAll('.hchip').forEach(c => c.onclick=()=>{ input.value=c.textContent; go(); });
+
+  send.addEventListener('click', go);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  document.querySelectorAll('.hchip').forEach(c => {
+    c.onclick = () => { input.value = c.textContent; go(); };
+  });
 }
 
 // ─── UTILS ───
-function timeAgo(iso) {
-  const diff = Date.now() - new Date(iso).getTime();
+function timeAgo(dateVal) {
+  if (!dateVal) return '';
+  const parsed = new Date(dateVal).getTime();
+  if (isNaN(parsed)) return '';
+  const diff = Date.now() - parsed;
   const m = Math.floor(diff/60000);
   if (m<1) return 'Just now'; if (m<60) return `${m}m ago`;
   const h = Math.floor(m/60); if (h<24) return `${h}h ago`;

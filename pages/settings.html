@@ -4,6 +4,7 @@
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>SMCS — Settings</title>
 <link rel="stylesheet" href="/css/main.css"/>
+<script src="https://unpkg.com/lucide@latest"></script>
 <style>
 .sl{display:grid;grid-template-columns:210px 1fr;gap:20px;}
 .snav{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:8px;height:fit-content;position:sticky;top:calc(var(--topbar-h) + 20px);}
@@ -54,11 +55,11 @@
 
       <!-- Nav -->
       <div class="snav">
-        <button class="sni on" onclick="showTab('general',this)"><span>⚙️</span> General</button>
-        <button class="sni" onclick="showTab('notifications',this)"><span>🔔</span> Notifications</button>
-        <button class="sni" onclick="showTab('appearance',this)"><span>🎨</span> Appearance</button>
-        <button class="sni" onclick="showTab('security',this)"><span>🔒</span> Security</button>
-        <button class="sni" onclick="showTab('info',this)"><span>ℹ️</span> System Info</button>
+        <button class="sni on" onclick="showTab('general',this)"><span><i data-lucide="settings"></i></span> General</button>
+        <button class="sni" onclick="showTab('notifications',this)"><span><i data-lucide="bell"></i></span> Notifications</button>
+        <button class="sni" onclick="showTab('appearance',this)"><span><i data-lucide="palette"></i></span> Appearance</button>
+        <button class="sni" onclick="showTab('security',this)"><span><i data-lucide="lock"></i></span> Security</button>
+        <button class="sni" onclick="showTab('info',this)"><span><i data-lucide="info"></i></span> System Info</button>
       </div>
 
       <div>
@@ -66,7 +67,7 @@
         <!-- GENERAL -->
         <div class="spane on" id="tab-general">
           <div class="card mb-6">
-            <div class="card-header"><span class="card-title">⚙️ General</span></div>
+            <div class="card-header"><span class="card-title"><i data-lucide="settings" class="icon-inline"></i> General</span></div>
             <div class="card-body">
               <div class="srow">
                 <div class="srow-info"><h4>Language</h4><p>Interface language. Applies after saving.</p></div>
@@ -104,7 +105,7 @@
         <!-- NOTIFICATIONS -->
         <div class="spane" id="tab-notifications">
           <div class="card mb-6">
-            <div class="card-header"><span class="card-title">🔔 Notifications</span></div>
+            <div class="card-header"><span class="card-title"><i data-lucide="bell" class="icon-inline"></i> Notifications</span></div>
             <div class="card-body">
               <div class="srow">
                 <div class="srow-info"><h4>New Messages</h4><p>Get notified when you receive a message.</p></div>
@@ -137,7 +138,7 @@
         <!-- APPEARANCE -->
         <div class="spane" id="tab-appearance">
           <div class="card mb-6">
-            <div class="card-header"><span class="card-title">🎨 Appearance</span></div>
+            <div class="card-header"><span class="card-title"><i data-lucide="palette" class="icon-inline"></i> Appearance</span></div>
             <div class="card-body">
               <div class="form-label" style="margin-bottom:12px">Theme</div>
               <div class="theme-grid">
@@ -146,7 +147,7 @@
                     <div style="width:28px;height:100%;background:#2e4a2e;border-radius:3px"></div>
                     <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:8px;background:#fff;border-radius:3px"></div><div style="height:6px;background:#eef6ee;border-radius:3px;width:70%"></div></div>
                   </div>
-                  <h4>☀️ Light Mode</h4><p>Clean army green on white</p>
+                  <h4><i data-lucide="sun" class="icon-inline"></i> Light Mode</h4><p>Clean army green on white</p>
                   <div class="tc-check">✓</div>
                 </div>
                 <div class="tc" id="tc-dark" onclick="setTheme('dark')">
@@ -154,7 +155,7 @@
                     <div style="width:28px;height:100%;background:#1a2e1a;border-radius:3px"></div>
                     <div style="flex:1;display:flex;flex-direction:column;gap:4px"><div style="height:8px;background:#1e2d1e;border-radius:3px"></div><div style="height:6px;background:#243324;border-radius:3px;width:70%"></div></div>
                   </div>
-                  <h4>🌙 Dark Mode</h4><p>Easy on the eyes at night</p>
+                  <h4><i data-lucide="moon" class="icon-inline"></i> Dark Mode</h4><p>Easy on the eyes at night</p>
                   <div class="tc-check">✓</div>
                 </div>
               </div>
@@ -180,7 +181,7 @@
         <!-- SECURITY / CHANGE PASSWORD -->
         <div class="spane" id="tab-security">
           <div class="card mb-6">
-            <div class="card-header"><span class="card-title">🔒 Security Status</span></div>
+            <div class="card-header"><span class="card-title"><i data-lucide="shield-check" class="icon-inline"></i> Security Status</span></div>
             <div class="card-body">
               <div class="srow">
                 <div class="srow-info"><h4>Encryption</h4><p>All messages protected end-to-end.</p></div>
@@ -195,7 +196,7 @@
 
           <!-- Change Password box -->
           <div class="pw-box">
-            <h3>🔑 Change Password</h3>
+            <h3><i data-lucide="key" class="icon-inline"></i> Change Password</h3>
             <p>You'll need your current password to set a new one.</p>
 
             <div class="alert alert-danger" id="pw-err"><span id="pw-err-msg"></span></div>
@@ -233,7 +234,7 @@
         <!-- SYSTEM INFO -->
         <div class="spane" id="tab-info">
           <div class="card">
-            <div class="card-header"><span class="card-title">ℹ️ System Information</span></div>
+            <div class="card-header"><span class="card-title"><i data-lucide="info" class="icon-inline"></i> System Information</span></div>
             <div class="card-body">
               <div style="text-align:center;padding:18px 0 24px">
                 <div style="font-family:var(--font-display);font-size:2.2rem;font-weight:700;color:var(--green-800);letter-spacing:0.05em">SM<span style="color:var(--gold)">CS</span></div>
@@ -267,10 +268,10 @@
 <div class="net-banner"></div>
 <button class="helpbot-fab" id="hb-fab">🤖</button>
 <div class="helpbot-panel" id="hb-panel">
-  <div class="helpbot-head"><div class="helpbot-avatar">🤖</div><div><h4>SMCS Assistant</h4><p>Ask me anything</p></div></div>
+  <div class="helpbot-head"><div class="helpbot-avatar"><i data-lucide="bot"></i></div><div><h4>SMCS Assistant</h4><p>Ask me anything</p></div></div>
   <div class="helpbot-msgs" id="hb-msgs"><div class="bot-msg">Ask me about settings, dark mode, notifications, or changing your password.</div></div>
   <div class="helpbot-chips"><div class="hchip">Dark mode</div><div class="hchip">Password</div><div class="hchip">Notifications</div><div class="hchip">Offline mode</div></div>
-  <div class="helpbot-input-row"><input class="helpbot-input" id="hb-input" placeholder="Ask anything..."/><button class="helpbot-send" id="hb-send">Send</button></div>
+  <div class="helpbot-input-row"><input class="helpbot-input" id="hb-input" placeholder="Ask anything..."/><button class="helpbot-send" id="hb-send"><i data-lucide="send" style="width:16px;height:16px"></i></button></div>
 </div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/app.js"></script>
@@ -285,6 +286,7 @@ async function init(){
   loadSettings(user.settings||{});
   updateThemeCards();
   refreshQueueCount();
+  if (typeof lucide !== 'undefined') lucide.createIcons();
 
   // Open tab from URL param
   const tab = new URLSearchParams(window.location.search).get('tab');

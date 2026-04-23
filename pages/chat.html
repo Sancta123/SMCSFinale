@@ -59,17 +59,17 @@
       <div class="contacts-scroll" id="contacts-list"></div>
     </div>
     <div class="chat-col" id="chat-col">
-      <div class="no-chat"><div class="no-chat-inner"><div class="ico">💬</div><p style="color:var(--muted);font-size:0.9rem">Select a contact to start messaging</p></div></div>
+      <div class="no-chat"><div class="no-chat-inner"><div class="ico"><i data-lucide="message-square" style="width:48px;height:48px"></i></div><p style="color:var(--muted);font-size:0.9rem">Select a contact to start messaging</p></div></div>
     </div>
   </div>
 </div>
 <div class="net-banner"></div>
 <button class="helpbot-fab" id="hb-fab">🤖</button>
 <div class="helpbot-panel" id="hb-panel">
-  <div class="helpbot-head"><div class="helpbot-avatar">🤖</div><div><h4>SMCS Assistant</h4><p>Ask me anything</p></div></div>
+  <div class="helpbot-head"><div class="helpbot-avatar"><i data-lucide="bot"></i></div><div><h4>SMCS Assistant</h4><p>Ask me anything</p></div></div>
   <div class="helpbot-msgs" id="hb-msgs"><div class="bot-msg">Ask me about sending messages, offline mode, encryption, or anything else.</div></div>
   <div class="helpbot-chips"><div class="hchip">Offline mode</div><div class="hchip">Encryption</div><div class="hchip">SOS</div></div>
-  <div class="helpbot-input-row"><input class="helpbot-input" id="hb-input" placeholder="Ask anything..."/><button class="helpbot-send" id="hb-send">Send</button></div>
+  <div class="helpbot-input-row"><input class="helpbot-input" id="hb-input" placeholder="Ask anything..."/><button class="helpbot-send" id="hb-send"><i data-lucide="send" style="width:16px;height:16px"></i></button></div>
 </div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/app.js"></script>
@@ -111,7 +111,7 @@ function renderContacts(list){
   if(!list.length){el.innerHTML='<div class="empty-state"><div class="empty-text">No contacts available</div></div>';return;}
   el.innerHTML=list.map(c=>`
     <div class="contact-row ${partner?.id===c.id?'active':''}" onclick="openChat('${c.id}')">
-      <div class="avatar avatar-sm ${AVC[c.role]||'av-green'}">${c.avatar}</div>
+      ${renderAvatarHTML(c.avatar, c.role, 'avatar-sm')}
       <div style="flex:1;min-width:0">
         <div class="c-name">${c.name}</div>
         <div class="c-preview"><span class="badge badge-${c.role}" style="font-size:0.64rem">${c.role}</span></div>
@@ -122,8 +122,6 @@ function renderContacts(list){
 
 function filterContacts(q){renderContacts(contacts.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.role.includes(q.toLowerCase())));}
 
-async function openChat(id){
-  partner=contacts.find(c=>c.id===id)||{id};
   if(!partner.name){try{partner=await api(`/api/users/${id}`);}catch{}}
   document.querySelectorAll('.contact-row').forEach(r=>r.classList.remove('active'));
   document.querySelector(`[onclick="openChat('${id}')"]`)?.classList.add('active');
@@ -135,7 +133,7 @@ function renderChatUI(){
   const c=partner;
   document.getElementById('chat-col').innerHTML=`
     <div class="chat-header">
-      <div class="avatar avatar-sm ${AVC[c.role]||'av-green'}">${c.avatar||c.name?.[0]||'?'}</div>
+      ${renderAvatarHTML(c.avatar || (c.name?.[0]||'?'), c.role, 'avatar-sm')}
       <div style="flex:1">
         <div class="chat-partner-name">${c.name||'User'}</div>
         <div class="chat-partner-meta">
@@ -146,20 +144,22 @@ function renderChatUI(){
           <span class="typing-hint" id="typing-hint"></span>
         </div>
       </div>
-      <div style="font-size:0.76rem;color:var(--green-400)">🔐 Encrypted</div>
+      <div style="font-size:0.76rem;color:var(--green-400);display:flex;align-items:center;gap:6px"><i data-lucide="lock" style="width:14px;height:14px"></i> Encrypted</div>
     </div>
     <div class="msgs-area" id="msgs-area"></div>
     <div class="input-bar">
       <textarea class="msg-input" id="msg-input" placeholder="Type a message... (offline messages are queued automatically)" rows="1" oninput="autoH(this);emitTyp()" onkeydown="hKey(event)"></textarea>
-      <button class="send-btn" onclick="doSend()">Send →</button>
+      <button class="send-btn" onclick="doSend()"><i data-lucide="send" style="width:18px;height:18px"></i></button>
     </div>`;
+  if (typeof lucide !== 'undefined') lucide.createIcons();
 }
+
 
 async function loadMsgs(id){try{msgs=await api(`/api/messages/${id}`);renderMsgs();}catch{}}
 
 function renderMsgs(){
   const el=document.getElementById('msgs-area');if(!el)return;
-  if(!msgs.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-text">No messages yet. Say hello!</div></div>';return;}
+  if(!msgs.length){el.innerHTML='<div class="empty-state"><div class="empty-icon"><i data-lucide="message-square"></i></div><div class="empty-text">No messages yet. Say hello!</div></div>'; if(typeof lucide !== 'undefined') lucide.createIcons(); return;}
   let last='';
   el.innerHTML=msgs.map(m=>{
     const mine=m.from===user.id;

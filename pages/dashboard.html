@@ -58,10 +58,10 @@
 <div class="net-banner"></div>
 <button class="helpbot-fab" id="hb-fab">🤖</button>
 <div class="helpbot-panel" id="hb-panel">
-  <div class="helpbot-head"><div class="helpbot-avatar">🤖</div><div><h4>SMCS Assistant</h4><p>Ask me anything</p></div></div>
+  <div class="helpbot-head"><div class="helpbot-avatar"><i data-lucide="bot"></i></div><div><h4>SMCS Assistant</h4><p>Ask me anything</p></div></div>
   <div class="helpbot-msgs" id="hb-msgs"><div class="bot-msg">Hello! Ask me about messages, missions, SOS, passwords, dark mode, or anything else about SMCS.</div></div>
   <div class="helpbot-chips"><div class="hchip">Messages</div><div class="hchip">Offline mode</div><div class="hchip">SOS</div><div class="hchip">Missions</div><div class="hchip">Dark mode</div></div>
-  <div class="helpbot-input-row"><input class="helpbot-input" id="hb-input" placeholder="Ask anything..."/><button class="helpbot-send" id="hb-send">Send</button></div>
+  <div class="helpbot-input-row"><input class="helpbot-input" id="hb-input" placeholder="Ask anything..."/><button class="helpbot-send" id="hb-send"><i data-lucide="send" style="width:16px;height:16px"></i></button></div>
 </div>
 <script src="/socket.io/socket.io.js"></script>
 <script src="/js/app.js"></script>
@@ -79,12 +79,26 @@ async function init(){
   checkQ(); renderStats();
   if(user.role==='family'){document.getElementById('fam-view').style.display='block';loadFamView();}
   else{document.getElementById('mil-view').style.display='block';loadMilView();}
-  document.addEventListener('smcs:message',()=>checkQ());
+  document.addEventListener('smcs:message', () => { checkQ(); loadMessageCount(); });
   document.addEventListener('smcs:mission',()=>{if(user.role!=='family')loadMissions();});
   document.addEventListener('smcs:sos',()=>{if(user.role==='commander'||user.role==='admin')loadRightPanel();});
   document.addEventListener('smcs:status',()=>loadUnitStatus());
-  window.addEventListener('online',()=>{checkQ();if(user.role!=='family')loadMilView();});
+  window.addEventListener('online',()=>{checkQ(); if(user.role!=='family')loadMilView(); loadMessageCount(); });
   window.addEventListener('offline',checkQ);
+  loadMessageCount();
+}
+
+async function loadMessageCount() {
+  try {
+    const { count } = await api('/api/messages/count');
+    const sv0 = document.getElementById('sv0');
+    if (sv0 && (user.role === 'soldier' || user.role === 'family')) {
+      sv0.textContent = count;
+    }
+    // Also update profile widget if it exists
+    const mc = document.getElementById('msg-count');
+    if (mc) mc.textContent = count;
+  } catch (e) {}
 }
 
 function checkQ(){
@@ -96,19 +110,21 @@ function checkQ(){
 
 function renderStats(){
   const conf={
-    soldier:[{i:'💬',l:'Messages',c:'g'},{i:'🎯',l:'Active Missions',c:'gold'},{i:'📡',l:'Network',c:navigator.onLine?'g':'r',v:navigator.onLine?'Online':'Offline'},{i:'🔐',l:'Encryption',c:'g',v:'Active'}],
-    commander:[{i:'👥',l:'Online Users',c:'g'},{i:'🎯',l:'Missions',c:'gold'},{i:'🚨',l:'Active SOS',c:'r'},{i:'📡',l:'Network',c:navigator.onLine?'g':'r',v:navigator.onLine?'Online':'Offline'}],
-    family:[{i:'💬',l:'Messages',c:'g'},{i:'🔐',l:'Encrypted',c:'g',v:'Yes'},{i:'📡',l:'Connection',c:navigator.onLine?'g':'r',v:navigator.onLine?'Online':'Offline'},{i:'❤️',l:'Portal',c:'g',v:'Secure'}],
-    admin:[{i:'👥',l:'Total Users',c:'g'},{i:'🎯',l:'Missions',c:'gold'},{i:'🚨',l:'Active SOS',c:'r'},{i:'🛡️',l:'System',c:'g',v:'OK'}],
+    soldier:[{i:'message-square',l:'Messages',c:'g'},{i:'target',l:'Active Missions',c:'gold'},{i:'radio',l:'Network',c:navigator.onLine?'g':'r',v:navigator.onLine?'Online':'Offline'},{i:'lock',l:'Encryption',c:'g',v:'Active'}],
+    commander:[{i:'users',l:'Online Users',c:'g'},{i:'target',l:'Missions',c:'gold'},{i:'alert-triangle',l:'Active SOS',c:'r'},{i:'radio',l:'Network',c:navigator.onLine?'g':'r',v:navigator.onLine?'Online':'Offline'}],
+    family:[{i:'message-square',l:'Messages',c:'g'},{i:'lock',l:'Encrypted',c:'g',v:'Yes'},{i:'radio',l:'Connection',c:navigator.onLine?'g':'r',v:navigator.onLine?'Online':'Offline'},{i:'heart',l:'Portal',c:'g',v:'Secure'}],
+    admin:[{i:'users',l:'Total Users',c:'g'},{i:'target',l:'Missions',c:'gold'},{i:'alert-triangle',l:'Active SOS',c:'r'},{i:'shield',l:'System',c:'g',v:'OK'}],
   };
   const items=(conf[user.role]||conf.soldier);
-  document.getElementById('stats-grid').innerHTML=items.map((s,i)=>`<div class="stat-card fade-up" style="animation-delay:${i*0.07}s"><div class="stat-icon ${s.c}">${s.i}</div><div><div class="stat-val" id="sv${i}">${s.v||'—'}</div><div class="stat-label">${s.l}</div></div></div>`).join('');
+  document.getElementById('stats-grid').innerHTML=items.map((s,i)=>`<div class="stat-card fade-up" style="animation-delay:${i*0.07}s"><div class="stat-icon ${s.c}"><i data-lucide="${s.i}"></i></div><div><div class="stat-val" id="sv${i}">${s.v||'—'}</div><div class="stat-label">${s.l}</div></div></div>`).join('');
+  if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 async function loadMilView(){
   const el=document.getElementById('mil-view');
-  el.innerHTML=`<div class="grid-2 mb-6"><div class="card"><div class="card-header"><span class="card-title">🎯 Active Missions</span><a href="/missions" style="font-size:0.79rem;color:var(--green-600)">View all →</a></div><div class="card-body" id="mis-prev"></div></div><div class="card"><div class="card-body" id="right-panel" style="padding:20px"></div></div></div><div class="grid-3"><div class="card"><div class="card-header"><span class="card-title">👥 Unit Status</span><a href="/users" style="font-size:0.79rem;color:var(--green-600)">All →</a></div><div class="card-body" id="unit-st"></div></div><div class="card"><div class="card-header"><span class="card-title">📡 System</span></div><div class="card-body" id="sys-mini"></div></div><div class="card"><div class="card-header"><span class="card-title">⚡ Quick Actions</span></div><div class="card-body" style="display:flex;flex-direction:column;gap:9px" id="qa"></div></div></div>`;
+  el.innerHTML=`<div class="grid-2 mb-6"><div class="card"><div class="card-header"><span class="card-title"><i data-lucide="target" class="icon-inline"></i> Active Missions</span><a href="/missions" style="font-size:0.79rem;color:var(--green-600)">View all →</a></div><div class="card-body" id="mis-prev"></div></div><div class="card"><div class="card-body" id="right-panel" style="padding:20px"></div></div></div><div class="grid-3"><div class="card"><div class="card-header"><span class="card-title"><i data-lucide="users" class="icon-inline"></i> Unit Status</span><a href="/users" style="font-size:0.79rem;color:var(--green-600)">All →</a></div><div class="card-body" id="unit-st"></div></div><div class="card"><div class="card-header"><span class="card-title"><i data-lucide="radio" class="icon-inline"></i> System</span></div><div class="card-body" id="sys-mini"></div></div><div class="card"><div class="card-header"><span class="card-title"><i data-lucide="zap" class="icon-inline"></i> Quick Actions</span></div><div class="card-body" style="display:flex;flex-direction:column;gap:9px" id="qa"></div></div></div>`;
   loadMissions(); loadRightPanel(); loadUnitStatus(); renderSysMini(); renderQA();
+  if (typeof lucide !== 'undefined') lucide.createIcons();
 }
 
 async function loadMissions(){
@@ -128,12 +144,13 @@ async function loadRightPanel(){
     try{
       const alerts=await api('/api/sos');const active=alerts.filter(a=>!a.resolved);
       const sv2=document.getElementById('sv2');if(sv2)sv2.textContent=active.length;
-      el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><span class="card-title">🚨 SOS Alerts</span><span class="badge badge-${active.length>0?'high':'active'}">${active.length} active</span></div>${!alerts.length?'<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">No SOS alerts</div></div>':alerts.slice(0,4).map(a=>`<div class="sos-it ${a.resolved?'resolved':''}"><h5>🚨 ${a.senderName} <span style="font-weight:400;font-size:0.72rem">(${a.senderUnit})</span></h5><p>📍 ${a.location} · ${new Date(a.timestamp).toLocaleString()}</p>${!a.resolved?`<button onclick="resolveA('${a.id}')" style="margin-top:7px;padding:3px 11px;background:var(--success);color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:0.74rem;font-family:inherit;font-weight:600">✓ Resolve</button>`:`<div style="font-size:0.72rem;color:var(--success);margin-top:3px">✅ Resolved</div>`}</div>`).join('')}`;
+      el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><span class="card-title"><i data-lucide="alert-triangle" class="icon-inline"></i> SOS Alerts</span><span class="badge badge-${active.length>0?'high':'active'}">${active.length} active</span></div>${!alerts.length?'<div class="empty-state"><div class="empty-icon"><i data-lucide="check-circle"></i></div><div class="empty-text">No SOS alerts</div></div>':alerts.slice(0,4).map(a=>`<div class="sos-it ${a.resolved?'resolved':''}"><h5><i data-lucide="alert-triangle" class="icon-inline" style="color:var(--error)"></i> ${a.senderName} <span style="font-weight:400;font-size:0.72rem">(${a.senderUnit})</span></h5><p><i data-lucide="map-pin" class="icon-inline-xs"></i> ${a.location} · ${new Date(a.timestamp).toLocaleString()}</p>${!a.resolved?`<button onclick="resolveA('${a.id}')" style="margin-top:7px;padding:3px 11px;background:var(--success);color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:0.74rem;font-family:inherit;font-weight:600">✓ Resolve</button>`:`<div style="font-size:0.72rem;color:var(--success);margin-top:3px"><i data-lucide="check-circle" class="icon-inline-xs"></i> Resolved</div>`}</div>`).join('')}`;
+      if (typeof lucide !== 'undefined') lucide.createIcons();
     }catch(e){}
   } else {
     try{
       const users=await api('/api/users');const c=users.filter(u=>u.role==='soldier'||u.role==='commander').slice(0,5);
-      el.innerHTML=`<div style="margin-bottom:14px"><span class="card-title">👥 Contacts</span></div>${c.map(u=>`<div class="row-item"><div class="avatar avatar-xs ${AVC[u.role]||'av-green'}">${u.avatar}</div><div class="row-info"><div class="row-name">${u.name}</div><div class="row-meta">${u.role}${u.unit?' · '+u.unit:''}</div></div><span data-uid="${u.id}" class="${u.status==='online'?'dot-online dot-pulse':'dot-offline'}"></span><a href="/chat?to=${u.id}" class="btn btn-ghost btn-sm" style="font-size:0.74rem">Chat</a></div>`).join('')}`;
+      el.innerHTML=`<div style="margin-bottom:14px"><span class="card-title">👥 Contacts</span></div>${c.map(u=>`<div class="row-item">${renderAvatarHTML(u.avatar, u.role, 'avatar-xs')}<div class="row-info"><div class="row-name">${u.name}</div><div class="row-meta">${u.role}${u.unit?' · '+u.unit:''}</div></div><span data-uid="${u.id}" class="${u.status==='online'?'dot-online dot-pulse':'dot-offline'}"></span><a href="/chat?to=${u.id}" class="btn btn-ghost btn-sm" style="font-size:0.74rem">Chat</a></div>`).join('')}`;
     }catch(e){}
   }
 }
@@ -144,7 +161,7 @@ async function loadUnitStatus(){
     const users=await api('/api/users');const el=document.getElementById('unit-st');if(!el)return;
     const list=users.filter(u=>u.role==='soldier'||u.role==='commander').slice(0,5);
     const sv0=document.getElementById('sv0');if(sv0&&(user.role==='commander'||user.role==='admin'))sv0.textContent=users.filter(u=>u.status==='online').length;
-    el.innerHTML=list.map(u=>`<div class="row-item"><div class="avatar avatar-xs ${AVC[u.role]||'av-green'}">${u.avatar}</div><div class="row-info"><div class="row-name" style="font-size:0.82rem">${u.name}</div><div class="row-meta">${u.unit||u.role}</div></div><span data-uid="${u.id}" class="${u.status==='online'?'dot-online dot-pulse':'dot-offline'}"></span></div>`).join('')||'<div class="empty-state" style="padding:16px"><div class="empty-text">No contacts</div></div>';
+    el.innerHTML=list.map(u=>`<div class="row-item">${renderAvatarHTML(u.avatar, u.role, 'avatar-xs')}<div class="row-info"><div class="row-name" style="font-size:0.82rem">${u.name}</div><div class="row-meta">${u.unit||u.role}</div></div><span data-uid="${u.id}" class="${u.status==='online'?'dot-online dot-pulse':'dot-offline'}"></span></div>`).join('')||'<div class="empty-state" style="padding:16px"><div class="empty-text">No contacts</div></div>';
   }catch(e){}
 }
 
@@ -156,7 +173,7 @@ function renderSysMini(){
 
 function renderQA(){
   const el=document.getElementById('qa');if(!el)return;
-  const acts=[{l:'💬 Send a Message',h:'/chat'},{l:'🎯 View Missions',h:'/missions',hide:user.role==='family'},{l:'+ Create Mission',h:'/missions',hide:user.role!=='commander'&&user.role!=='admin'},{l:'👥 All Users',h:'/users'},{l:'👤 My Profile',h:'/profile'},{l:'⚙️ Settings',h:'/settings'}].filter(a=>!a.hide);
+  const acts=[{l:'💬 Send a Message',h:'/chat'},{l:'🎯 View Missions',h:'/missions',hide:user.role==='family'},{l:'+ Create Mission',h:'/missions',hide:user.role!=='commander'&&user.role!=='admin'},{l:'👥 All Users',h:'/users',hide:user.role==='soldier'||user.role==='commander'},{l:'👤 My Profile',h:'/profile'},{l:'⚙️ Settings',h:'/settings'}].filter(a=>!a.hide);
   el.innerHTML=acts.map(a=>`<a href="${a.h}" class="qa-link">${a.l}</a>`).join('');
 }
 
@@ -165,7 +182,7 @@ async function loadFamView(){
   el.innerHTML=`<div class="fam-portal"><div style="font-size:2.8rem;margin-bottom:12px">❤️</div><h2>Family Communication Portal</h2><p>Your secure, encrypted channel to stay connected with your soldier. Messages are delivered even in low-connectivity areas.</p><a href="/chat" style="display:inline-block;padding:12px 30px;background:rgba(255,255,255,0.18);border:2px solid rgba(255,255,255,0.3);border-radius:9px;color:#fff;font-weight:700;font-size:0.94rem">💬 Open Messages</a></div><div class="grid-2"><div class="card"><div class="card-header"><span class="card-title">👥 Your Contacts</span></div><div class="card-body" id="fam-contacts"></div></div><div class="card"><div class="card-header"><span class="card-title">🛡️ Privacy</span></div><div class="card-body"><div style="display:flex;flex-direction:column;gap:10px">${['All messages use AES-256 encryption','Missions and operations are not visible to you','Offline messages queue and auto-deliver','Your conversations are completely private'].map(t=>`<div style="display:flex;gap:10px;font-size:0.85rem;color:var(--text)"><span style="color:var(--success)">✅</span>${t}</div>`).join('')}</div></div></div></div>`;
   try{
     const users=await api('/api/users');
-    document.getElementById('fam-contacts').innerHTML=users.map(u=>`<div class="row-item"><div class="avatar avatar-sm av-green">${u.avatar}</div><div class="row-info"><div class="row-name">${u.name}</div><div class="row-meta">${u.role}${u.unit?' · '+u.unit:''}</div></div><span data-uid="${u.id}" class="${u.status==='online'?'dot-online dot-pulse':'dot-offline'}"></span><a href="/chat?to=${u.id}" class="btn btn-primary btn-sm">Message</a></div>`).join('');
+    document.getElementById('fam-contacts').innerHTML=users.map(u=>`<div class="row-item">${renderAvatarHTML(u.avatar, u.role, 'avatar-sm')}<div class="row-info"><div class="row-name">${u.name}</div><div class="row-meta">${u.role}${u.unit?' · '+u.unit:''}</div></div><span data-uid="${u.id}" class="${u.status==='online'?'dot-online dot-pulse':'dot-offline'}"></span><a href="/chat?to=${u.id}" class="btn btn-primary btn-sm">Message</a></div>`).join('');
     document.getElementById('w-stats').innerHTML=`<div class="w-stat"><div class="w-stat-v">${users.length}</div><div class="w-stat-l">Contacts</div></div><div class="w-stat"><div class="w-stat-v">${users.filter(u=>u.status==='online').length}</div><div class="w-stat-l">Online</div></div>`;
   }catch(e){}
 }

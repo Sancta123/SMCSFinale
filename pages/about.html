@@ -4,6 +4,8 @@
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>SMCS — About Us</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/css/main.css"/>
+<script src="https://unpkg.com/lucide@latest"></script>
 <style>
 :root{--g9:#1a2e1a;--g8:#243324;--g7:#2e4a2e;--g6:#3d6b3d;--g5:#4a7c4a;--g3:#7aaa7a;--g1:#d4e8d4;--g0:#eef6ee;--gold:#c8a84b;--white:#fff;--off:#f8faf8;--gray:#5a6a5a;--bdr:rgba(61,107,61,0.15);}
 [data-theme="dark"]{--off:#111a11;--white:#1e2d1e;--gray:#8aaa8a;--bdr:rgba(122,170,122,0.12);}
@@ -85,9 +87,9 @@ footer{background:var(--g9);padding:32px 40px;display:flex;align-items:center;ju
   <div class="section-title">Our Core Values</div>
   <p class="section-sub">The principles that guide every decision we make</p>
   <div class="vals">
-    <div class="val"><div class="val-icon">🔐</div><div class="val-title">Security First</div><div class="val-text">Every feature is built with security as the first consideration — not an afterthought.</div></div>
-    <div class="val"><div class="val-icon">❤️</div><div class="val-title">Human Connection</div><div class="val-text">We believe every soldier deserves to stay connected with the people who matter most.</div></div>
-    <div class="val"><div class="val-icon">📡</div><div class="val-title">Resilience</div><div class="val-text">Built to work even when networks don't. No message is ever lost — ever.</div></div>
+    <div class="val"><div class="val-icon"><i data-lucide="shield-check" style="width:36px;height:36px;color:var(--green-700)"></i></div><div class="val-title">Security First</div><div class="val-text">Every feature is built with security as the first consideration — not an afterthought.</div></div>
+    <div class="val"><div class="val-icon"><i data-lucide="heart" style="width:36px;height:36px;color:var(--error)"></i></div><div class="val-title">Human Connection</div><div class="val-text">We believe every soldier deserves to stay connected with the people who matter most.</div></div>
+    <div class="val"><div class="val-icon"><i data-lucide="radio" style="width:36px;height:36px;color:var(--gold)"></i></div><div class="val-title">Resilience</div><div class="val-text">Built to work even when networks don't. No message is ever lost — ever.</div></div>
   </div>
 
   <!-- Team -->
@@ -125,7 +127,7 @@ footer{background:var(--g9);padding:32px 40px;display:flex;align-items:center;ju
       <div class="tm-bio">Designed the complete interface — army green theme, dark mode, responsive layouts, and the helpbot assistant.</div>
     </div>
     <div class="tm" style="background:var(--g0);border-style:dashed;">
-      <div class="tm-av" style="background:var(--bdr);color:var(--gray);border-color:var(--bdr);font-size:1.8rem">🎖️</div>
+      <div class="tm-av" style="background:var(--bdr);color:var(--gray);border-color:var(--bdr);font-size:1.8rem"><i data-lucide="medal" style="width:32px;height:32px"></i></div>
       <div class="tm-name" style="color:var(--gray)">SMCS v1.0.0</div>
       <div class="tm-role">Group Project · 2024</div>
       <div class="tm-bio">Built with passion for those who serve. Secure communications for every soldier, family, and commander.</div>
@@ -140,10 +142,12 @@ footer{background:var(--g9);padding:32px 40px;display:flex;align-items:center;ju
   <div style="display:flex;gap:10px"><a href="/landing" style="font-size:0.79rem;color:rgba(255,255,255,0.4)">Home</a><a href="/login" style="font-size:0.79rem;color:rgba(255,255,255,0.4)">Login</a></div>
 </footer>
 
-<button class="theme-fab" id="tfab" onclick="toggleTheme()">🌙</button>
+<button class="theme-fab" id="tfab" onclick="toggleTheme()"><i data-lucide="moon"></i></button>
 <script>
-function initTheme(){const s=localStorage.getItem('smcs_theme')||'light';document.documentElement.setAttribute('data-theme',s);document.getElementById('tfab').textContent=s==='dark'?'☀️':'🌙';}
-function toggleTheme(){const c=document.documentElement.getAttribute('data-theme');const n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('smcs_theme',n);document.getElementById('tfab').textContent=n==='dark'?'☀️':'🌙';}
+lucide.createIcons();
+function initTheme(){const s=localStorage.getItem('smcs_theme')||'light';document.documentElement.setAttribute('data-theme',s);updateFab(s);}
+function updateFab(t){document.getElementById('tfab').innerHTML=t==='dark'?'<i data-lucide="sun"></i>':'<i data-lucide="moon"></i>';if(typeof lucide!=='undefined')lucide.createIcons();}
+function toggleTheme(){const c=document.documentElement.getAttribute('data-theme');const n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('smcs_theme',n);updateFab(n);}
 initTheme();
 </script>
 </body>

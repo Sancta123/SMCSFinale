@@ -92,13 +92,25 @@ body{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:var(
       <div class="demo-row" onclick="fill('commander1')"><span class="demo-role">Commander</span><span class="demo-cred">commander1 / password123</span></div>
       <div class="demo-row" onclick="fill('family1')"><span class="demo-role">Family</span><span class="demo-cred">family1 / password123</span></div>
       <div class="demo-row" onclick="fill('admin')"><span class="demo-role">Admin</span><span class="demo-cred">admin / password123</span></div>
-    </div>
   </div>
 </div>
 
 <script src="/js/app.js"></script>
 <script>
-if(localStorage.getItem('smcs_token')) window.location.href='/dashboard';
+// Auto-redirect to dashboard only if we have a token AND we're not here because it expired
+// (app.js already clears localStorage when ?expired=1 is in the URL)
+const _hasToken = localStorage.getItem('smcs_token');
+const _isExpired = window.location.search.includes('expired=1');
+
+if (_hasToken && !_isExpired) {
+  window.location.href = '/dashboard';
+} else if (_isExpired) {
+  // Show a polite "session expired" message via toast once the DOM is ready
+  document.addEventListener('DOMContentLoaded', () => {
+    toast('Session Expired', 'Please sign in again.', 'warning', 5000);
+  });
+}
+
 function sw(t){
   const L=t==='login';
   document.getElementById('pl').style.display=L?'block':'none';
@@ -113,31 +125,57 @@ function he(id){document.getElementById(id).classList.remove('show');}
 
 async function doLogin(){
   he('lerr');
-  const u=document.getElementById('lu').value.trim(),p=document.getElementById('lp').value;
-  if(!u||!p){se('lerr','Please enter username/email and password');return;}
-  const b=document.getElementById('lbtn');b.disabled=true;b.textContent='Signing in...';
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  if(!u||!p){ se('lerr','Please enter username/email and password'); return; }
+  const b=document.getElementById('lbtn');
+  b.disabled=true; b.textContent='Signing in...';
   try{
     const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
-    const d=await r.json();if(d.error)throw new Error(d.error);
-    localStorage.setItem('smcs_token',d.token);localStorage.setItem('smcs_user',JSON.stringify(d.user));
-    window.location.href='/dashboard';
-  }catch(e){se('lerr',e.message);}finally{b.disabled=false;b.textContent='Sign In →';}
+    const d=await r.json();
+    if(d.error) throw new Error(d.error);
+    // Save user info for display (token goes in cookie automatically)
+    localStorage.setItem('smcs_token', d.token);
+    localStorage.setItem('smcs_user', JSON.stringify(d.user));
+    toast('Welcome back!', `Signed in as ${d.user.name}`, 'success', 2000);
+    setTimeout(() => window.location.href='/dashboard', 700);
+  }catch(e){
+    se('lerr', e.message);
+    toast('Login Failed', e.message, 'danger', 5000);
+  }finally{
+    b.disabled=false; b.textContent='Sign In →';
+  }
 }
+
 async function doReg(){
-  he('rerr');document.getElementById('rok').classList.remove('show');
-  const fn=document.getElementById('rfn').value.trim(),ln=document.getElementById('rln').value.trim();
-  const u=document.getElementById('ruser').value.trim(),em=document.getElementById('remail').value.trim();
-  const pw=document.getElementById('rpass').value,role=document.getElementById('rrole').value,unit=document.getElementById('runit').value.trim();
-  if(!fn||!ln||!u||!em||!pw){se('rerr','Please fill all required fields');return;}
-  if(pw.length<6){se('rerr','Password must be at least 6 characters');return;}
-  const b=document.getElementById('rbtn');b.disabled=true;b.textContent='Creating...';
+  he('rerr'); document.getElementById('rok').classList.remove('show');
+  const fn=document.getElementById('rfn').value.trim();
+  const ln=document.getElementById('rln').value.trim();
+  const u=document.getElementById('ruser').value.trim();
+  const em=document.getElementById('remail').value.trim();
+  const pw=document.getElementById('rpass').value;
+  const role=document.getElementById('rrole').value;
+  const unit=document.getElementById('runit').value.trim();
+  if(!fn||!ln||!u||!em||!pw){ se('rerr','Please fill all required fields'); return; }
+  if(pw.length<6){ se('rerr','Password must be at least 6 characters'); return; }
+  const b=document.getElementById('rbtn');
+  b.disabled=true; b.textContent='Creating...';
   try{
     const r=await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:fn+' '+ln,username:u,email:em,password:pw,role,unit})});
-    const d=await r.json();if(d.error)throw new Error(d.error);
-    document.getElementById('rok-msg').textContent=d.message;document.getElementById('rok').classList.add('show');
+    const d=await r.json();
+    if(d.error) throw new Error(d.error);
+    document.getElementById('rok-msg').textContent=d.message;
+    document.getElementById('rok').classList.add('show');
+    toast('Account Created!', 'You can now sign in.', 'success', 4000);
     setTimeout(()=>sw('login'),1600);
-  }catch(e){se('rerr',e.message);}finally{b.disabled=false;b.textContent='Create Account →';}
+  }catch(e){
+    se('rerr',e.message);
+    toast('Registration Failed', e.message, 'danger', 5000);
+  }finally{
+    b.disabled=false; b.textContent='Create Account →';
+  }
 }
+
 document.addEventListener('keydown',e=>{if(e.key==='Enter'){document.getElementById('pl').style.display!=='none'?doLogin():doReg();}});
 </script>
 </body>

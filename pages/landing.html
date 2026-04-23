@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>SMCS — Secure Military Communication System</title>
+<title>SMCS — Military Secure Messaging Platform</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/css/main.css"/>
+<script src="https://unpkg.com/lucide@latest"></script>
 <style>
 :root{--g9:#1a2e1a;--g8:#243324;--g7:#2e4a2e;--g6:#3d6b3d;--g5:#4a7c4a;--g3:#7aaa7a;--g1:#d4e8d4;--g0:#eef6ee;--gold:#c8a84b;--gl:#f0d878;--white:#fff;--off:#f8faf8;--gray:#5a6a5a;--bdr:rgba(61,107,61,0.15);}
 [data-theme="dark"]{--off:#111a11;--white:#1e2d1e;--gray:#8aaa8a;--bdr:rgba(122,170,122,0.12);}
@@ -128,7 +130,7 @@ footer{background:var(--g9);padding:36px 40px;display:flex;align-items:center;ju
 <section class="hero" id="home">
   <div class="hi">
     <div>
-      <div class="htag">🎖️ Group Project Presentation</div>
+      <div class="htag">SMCS — Military Secure Messaging Platform</div>
       <h1>Secure Military<br>Communication<br><span class="g">System</span></h1>
       <p>A platform engineered to help soldiers communicate safely with their families and coordinate effectively during critical missions — without compromising security or reliability.</p>
       <div class="hbtns"><a href="/register" class="hbp">Get Started →</a><a href="/login" class="hbg">Sign In</a></div>
@@ -142,7 +144,7 @@ footer{background:var(--g9);padding:36px 40px;display:flex;align-items:center;ju
           <div style="text-align:center"><div class="si-n">3</div><div class="si-l">Tech Pillars</div></div>
           <div style="text-align:center"><div class="si-n g">∞</div><div class="si-l">Offline Queue</div></div>
         </div>
-        <div class="prow"><span class="pdot"></span>System Operational · AES-256 Active · Dark Mode Ready</div>
+        <div class="prow"><i data-lucide="check-circle" style="width:14px;height:14px;color:#4ade80"></i>System Operational · AES-256 Active · Dark Mode Ready</div>
       </div>
     </div>
   </div>
@@ -164,12 +166,12 @@ footer{background:var(--g9);padding:36px 40px;display:flex;align-items:center;ju
   <div class="si">
     <div class="c rv"><div class="stag">Core Capabilities</div><h2 class="stitle">Key Features at a Glance</h2><p class="ssub">Everything needed for secure, reliable military communications in one platform.</p></div>
     <div class="fg">
-      <div class="fc rv d1"><div class="fi">🔒</div><h4>End-to-End Encryption</h4><p>Military-grade AES and RSA encryption protects every message from interception.</p></div>
-      <div class="fc rv d2"><div class="fi">📦</div><h4>Offline Message Queue</h4><p>Messages saved locally when offline and auto-delivered when connection returns.</p></div>
-      <div class="fc rv d3"><div class="fi">🚨</div><h4>Emergency SOS Alerts</h4><p>One-tap emergency broadcast instantly notifies all commanding officers.</p></div>
-      <div class="fc rv d1"><div class="fi">🎯</div><h4>Mission Management</h4><p>Commanders create missions; soldiers post real-time updates.</p></div>
-      <div class="fc rv d2"><div class="fi">👨‍👩‍👧</div><h4>Family Portal</h4><p>Sandboxed secure environment — zero access to operational data.</p></div>
-      <div class="fc rv d3"><div class="fi">🌙</div><h4>Dark / Light Mode</h4><p>Full theme switching with your preference saved across all sessions.</p></div>
+      <div class="fc rv d1"><div class="fi"><i data-lucide="lock"></i></div><h4>End-to-End Encryption</h4><p>Military-grade AES and RSA encryption protects every message from interception.</p></div>
+      <div class="fc rv d2"><div class="fi"><i data-lucide="archive"></i></div><h4>Offline Message Queue</h4><p>Messages saved locally when offline and auto-delivered when connection returns.</p></div>
+      <div class="fc rv d3"><div class="fi"><i data-lucide="alert-triangle"></i></div><h4>Emergency SOS Alerts</h4><p>One-tap emergency broadcast instantly notifies all commanding officers.</p></div>
+      <div class="fc rv d1"><div class="fi"><i data-lucide="target"></i></div><h4>Mission Management</h4><p>Commanders create missions; soldiers post real-time updates.</p></div>
+      <div class="fc rv d2"><div class="fi"><i data-lucide="heart"></i></div><h4>Family Portal</h4><p>Sandboxed secure environment — zero access to operational data.</p></div>
+      <div class="fc rv d3"><div class="fi"><i data-lucide="moon"></i></div><h4>Dark / Light Mode</h4><p>Full theme switching with your preference saved across all sessions.</p></div>
     </div>
   </div>
 </section>
@@ -190,11 +192,11 @@ footer{background:var(--g9);padding:36px 40px;display:flex;align-items:center;ju
   <div class="si">
     <div class="c rv"><div class="stag">System Flow</div><h2 class="stitle">How SMCS Works — Step by Step</h2></div>
     <div class="steps rv d1">
-      <div class="step"><div class="sc">👤</div><h4>Login</h4><p>Authenticated</p></div>
-      <div class="step"><div class="sc">🛡️</div><h4>Security Check</h4><p>Role verified</p></div>
-      <div class="step"><div class="sc">📋</div><h4>Choose Action</h4><p>Message, alert, track</p></div>
-      <div class="step"><div class="sc">🔒</div><h4>Encrypt & Send</h4><p>AES/RSA</p></div>
-      <div class="step"><div class="sc">🗄️</div><h4>Store or Deliver</h4><p>Online or offline</p></div>
+      <div class="step"><div class="sc"><i data-lucide="user"></i></div><h4>Login</h4><p>Authenticated</p></div>
+      <div class="step"><div class="sc"><i data-lucide="shield"></i></div><h4>Security Check</h4><p>Role verified</p></div>
+      <div class="step"><div class="sc"><i data-lucide="list"></i></div><h4>Choose Action</h4><p>Message, alert, track</p></div>
+      <div class="step"><div class="sc"><i data-lucide="lock"></i></div><h4>Encrypt & Send</h4><p>AES/RSA</p></div>
+      <div class="step"><div class="sc"><i data-lucide="database"></i></div><h4>Store or Deliver</h4><p>Online or offline</p></div>
     </div>
     <div class="snote rv d2">Every interaction passes through a security checkpoint. If the network drops, SMCS stores messages locally and delivers them automatically — ensuring no communication is ever lost.</div>
   </div>
@@ -204,9 +206,9 @@ footer{background:var(--g9);padding:36px 40px;display:flex;align-items:center;ju
   <div class="si">
     <div class="c rv"><div class="stag">Technology Stack</div><h2 class="stitle">Built on Proven, Scalable Technologies</h2></div>
     <div class="tg">
-      <div class="tc rv d1"><div class="ti">⚡</div><h3>Node.js + Express</h3><p>Fast, event-driven server handling real-time messaging at scale with minimal latency.</p></div>
-      <div class="tc rv d2"><div class="ti">🗃️</div><h3>MySQL Database</h3><p>Reliable relational database for user records, encrypted messages, missions, and audit trails.</p></div>
-      <div class="tc rv d3"><div class="ti">🔑</div><h3>AES / RSA Encryption</h3><p>Industry-standard algorithms safeguarding all data in transit and at rest.</p></div>
+      <div class="tc rv d1"><div class="ti"><i data-lucide="zap"></i></div><h3>Node.js + Express</h3><p>Fast, event-driven server handling real-time messaging at scale with minimal latency.</p></div>
+      <div class="tc rv d2"><div class="ti"><i data-lucide="database"></i></div><h3>MySQL Database</h3><p>Reliable relational database for user records, encrypted messages, missions, and audit trails.</p></div>
+      <div class="tc rv d3"><div class="ti"><i data-lucide="key"></i></div><h3>AES / RSA Encryption</h3><p>Industry-standard algorithms safeguarding all data in transit and at rest.</p></div>
     </div>
   </div>
 </section>
@@ -226,11 +228,13 @@ footer{background:var(--g9);padding:36px 40px;display:flex;align-items:center;ju
   <p style="color:rgba(255,255,255,0.18);font-size:0.76rem">Node.js · Socket.IO · AES/RSA</p>
 </footer>
 
-<button class="theme-fab" id="tfab" onclick="toggleTheme()" title="Toggle dark mode">🌙</button>
+<button class="theme-fab" id="tfab" onclick="toggleTheme()" title="Toggle dark mode"><i data-lucide="moon"></i></button>
 
 <script>
-function initTheme(){const s=localStorage.getItem('smcs_theme')||'light';document.documentElement.setAttribute('data-theme',s);document.getElementById('tfab').textContent=s==='dark'?'☀️':'🌙';}
-function toggleTheme(){const c=document.documentElement.getAttribute('data-theme');const n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('smcs_theme',n);document.getElementById('tfab').textContent=n==='dark'?'☀️':'🌙';}
+lucide.createIcons();
+function initTheme(){const s=localStorage.getItem('smcs_theme')||'light';document.documentElement.setAttribute('data-theme',s);updateFab(s);}
+function updateFab(t){document.getElementById('tfab').innerHTML=t==='dark'?'<i data-lucide="sun"></i>':'<i data-lucide="moon"></i>';lucide.createIcons();}
+function toggleTheme(){const c=document.documentElement.getAttribute('data-theme');const n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('smcs_theme',n);updateFab(n);}
 initTheme();
 const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');}),{threshold:0.1});
 document.querySelectorAll('.rv').forEach(el=>obs.observe(el));

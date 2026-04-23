@@ -93,7 +93,7 @@ function render(){
   if(!list.length){el.innerHTML='<div class="empty-state" style="grid-column:span 3"><div class="empty-icon">👥</div><div class="empty-text">No users found</div></div>';return;}
   el.innerHTML=list.map(u=>`
     <div class="uc fade-up">
-      <div class="avatar avatar-md ${AVC[u.role]||'av-green'} uc-av">${u.avatar}</div>
+      ${renderAvatarHTML(u.avatar, u.role, 'avatar-md uc-av')}
       <div class="uc-name">${u.name}</div>
       <div class="uc-role"><span class="badge badge-${u.role}">${u.role}</span>${u.unit?` <span style="font-size:0.73rem;color:var(--muted)">${u.unit}</span>`:''}</div>
       <div class="uc-status"><span class="${u.status==='online'?'dot-online dot-pulse':'dot-offline'}" data-uid="${u.id}"></span><span>${u.status==='online'?'Online':'Offline'}</span></div>
